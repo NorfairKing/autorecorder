@@ -1,8 +1,0 @@
-resolver: lts-24.16
-packages:
-- autorecorder
-
-system-ghc: true
-nix:
-  enable: false
-with-hpack: hpack

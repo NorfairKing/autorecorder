@@ -1,5 +1,4 @@
-*.yaml.lock
-.stack-work/
 .pre-commit-config.yaml
 result*
 .direnv/
+dist-newstyle/
