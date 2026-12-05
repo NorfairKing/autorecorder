@@ -109,23 +109,30 @@ runASCIInema rs@Settings {..} specFilePath spec@ASCIInemaSpec {..} = do
                 [ env,
                   M.toList asciinemaEnvironment
                 ]
-        pc <- case asciinemaCommand of
+        command <- case asciinemaCommand of
           Nothing ->
             case lookup "SHELL" env of
               Nothing -> die "No shell configured"
-              Just s -> pure $ shell s
-          Just c -> pure $ shell c
+              Just s -> pure s
+          Just c -> pure c
+        -- Programs like `asciinema play` open /dev/tty, which fails unless the
+        -- casted process has the pseudo-terminal as its controlling terminal.
+        -- That has to be set up in the child between fork and exec, which
+        -- neither the process library nor the unix library can do, so setsid
+        -- does it for us: it starts a new session and makes its stdin, the
+        -- pseudo-terminal, the controlling terminal.
+        -- The child must not lead a process group already, otherwise setsid
+        -- has to fork, so we do not ask for a new session or group here.
+        let pc = proc "setsid" ["--ctty", "--wait", "/bin/sh", "-c", command]
         -- Make sure the output file can be created nicely
         ensureDir $ parent settingOutputFile
         withPseudoTerminal $ \Terminal {..} -> do
           let apc =
                 maybe id (setWorkingDir . fromAbsDir) mWorkingDir $
                   setEnv env' $
-                    setCreateGroup True $
-                      setNewSession True $
-                        setStdin (useHandleClose tSlaveHandle) $
-                          setStdout (useHandleClose tSlaveHandle) $
-                            setStderr (useHandleClose tSlaveHandle) pc
+                    setStdin (useHandleClose tSlaveHandle) $
+                      setStdout (useHandleClose tSlaveHandle) $
+                        setStderr (useHandleClose tSlaveHandle) pc
           hSetBuffering stdout LineBuffering -- For progress output
           hSetBuffering stderr LineBuffering
           hSetBuffering tMasterHandle NoBuffering

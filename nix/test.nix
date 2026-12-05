@@ -39,6 +39,7 @@ let
     in
     mapAttrs mkTest {
       "false-cast" = ../test-casts/false/spec.yaml;
+      "controlling-terminal-cast" = ../test-casts/controlling-terminal/spec.yaml;
       "current-dir-cast" = ../test-casts/current-dir/spec.yaml;
       "subdir-cast" = ../test-casts/subdir/spec.yaml;
       "subsubdir-cast" = ../test-casts/subsubdir/spec.yaml;
