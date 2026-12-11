@@ -10,9 +10,17 @@ let
   # refers to shadow and coreutils, which autorecorder does not need.
   # Its only other reference is the directory of translated messages, which
   # would pull in util-linux's libraries and their dependencies.
-  autorecorderPath = final.runCommand "autorecorder-path"
+  # It is named and licensed as the part of util-linux it is, so that whoever
+  # accounts for what autorecorder ships can tell what it is.
+  # setsid compiles only sys-utils/setsid.c and the headers of util-linux that
+  # it includes, which are all in the public domain, and links nothing else
+  # of util-linux.
+  autorecorderPath = final.runCommand "util-linux-setsid-${final.util-linux.version}"
     {
+      pname = "util-linux-setsid";
+      inherit (final.util-linux) version;
       nativeBuildInputs = [ final.removeReferencesTo ];
+      meta.license = final.lib.licenses.publicDomain;
     } ''
     mkdir -p $out/bin
     cp ${final.util-linux.bin}/bin/setsid $out/bin/
@@ -27,6 +35,7 @@ in
     '';
     passthru = (old.passtrhu or { }) // {
       inherit mkCastDerivationFunction mkCastDerivation;
+      setsid = autorecorderPath;
     };
   });
   inherit mkCastDerivationFunction mkCastDerivation;
