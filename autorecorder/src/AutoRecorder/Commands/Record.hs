@@ -123,6 +123,8 @@ runASCIInema rs@Settings {..} specFilePath spec@ASCIInemaSpec {..} = do
         -- pseudo-terminal, the controlling terminal.
         -- The child must not lead a process group already, otherwise setsid
         -- has to fork, so we do not ask for a new session or group here.
+        -- [check:tag AutorecorderPath] Every program run from PATH must be on
+        -- the PATH that the nix package wraps autorecorder with.
         let pc = proc "setsid" ["--ctty", "--wait", "/bin/sh", "-c", command]
         -- Make sure the output file can be created nicely
         ensureDir $ parent settingOutputFile
